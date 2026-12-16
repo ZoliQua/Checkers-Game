@@ -6,8 +6,8 @@
 * **Portal**: https://github.com/ZoliQua/Arcade-Game-Center — arcade id **`dama`**; the same `src/` is mirrored into `Arcade-Game-Center/apps/dama/`.
 * **Stack**: React 18.3, Vite 5.4, TypeScript 5.6, CSS Modules on the shared arcade tokens. No other runtime dependencies.
 * **Package manager**: npm. **Node**: >=20.
-* **Scripts**: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint`, `test` (Vitest, jsdom), `check` (lint → typecheck → test → build, same as CI).
-* **Engine** (`src/logic/`, pure, no React): `types.ts` (`Variant` hu8/intl10, `Side`, `Piece`, `Board`), `board.ts` (`initialBoard`, `toRC`, `fromRC`, `diagonals`). Squares are the dark squares only (32/50), numbered row by row from black's side, 0-based; white starts on the bottom rows and moves first.
+* **Scripts**: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint`, `test` (Vitest, jsdom), `check` (lint → typecheck → test → build, same as CI), `sim:strength` (AI strength gate via vite-node; not part of `check`).
+* **Engine** (`src/logic/`, pure, no React): `types.ts` (`Variant` hu8/intl10, `Side`, `Piece`, `Board`), `board.ts` (`initialBoard`, `toRC`, `fromRC`, `diagonals`). Squares are the dark squares only (32/50), numbered row by row from black's side, 0-based; white starts on the bottom rows and moves first. `evaluate.ts` (static score) and `ai.ts` (`chooseMove` α-β with capture quiescence: easy depth 2 + 30 % random, medium depth 4, hard 8/6 within `budgetMs`; `acceptsDraw`); `rng.ts` (`seededRng`).
 * **Languages**: en / hu / de through the kit's `useMessages`. Never colour-only meaning.
 * **Communication**: respond to the user in **Hungarian** in chat, even though this file and the codebase are in English.
 
