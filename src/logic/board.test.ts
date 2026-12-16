@@ -59,8 +59,8 @@ describe('coordinates', () => {
 });
 
 describe('diagonals', () => {
-  it('a corner square has exactly one non-empty ray', () => {
-    // square 0 is top-left dark (0,1); its only long diagonal runs down-right/down-left
+  it('edge squares lose rays; only the dark corner square has exactly one', () => {
+    // square 0 is (0,1) on the top edge: both upward rays are empty, the two downward ones are not
     const rays = diagonals(8, 0);
     expect(rays).toHaveLength(4);
     expect(rays.filter((r) => r.length > 0)).toHaveLength(2);
