@@ -63,3 +63,15 @@ export function applyMove(state: GameState, move: Move): GameState {
   }
   return { board, toMove, history, quietKingMoves, result };
 }
+
+/** `side` gives up: the other side wins (reason `resigned`). */
+export function resign(state: GameState, side: Side): GameState {
+  if (state.result) throw new Error('the game is over');
+  return { ...state, result: { winner: other(side), reason: 'resigned' } };
+}
+
+/** Both sides agree to a draw (reason `agreed`). */
+export function agreeDraw(state: GameState): GameState {
+  if (state.result) throw new Error('the game is over');
+  return { ...state, result: { winner: null, reason: 'agreed' } };
+}

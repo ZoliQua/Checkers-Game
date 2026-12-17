@@ -1,0 +1,101 @@
+import type { Messages } from './arcade';
+import type { Opponent } from './logic/session';
+import type { Variant } from './logic/types';
+
+/**
+ * English is the source of truth; `hu` and `de` start as copies and are translated in the
+ * i18n task. A key missing in any language fails `typecheck`.
+ */
+const en = {
+  subtitle: 'Hungarian 8×8 and International 10×10 draughts',
+  panelGame: 'Game',
+  panelSetup: 'Rules and opponent',
+  panelKeys: 'Keys',
+  variantGroup: 'Rule set',
+  variantHu8: '8×8 Hungarian',
+  variantIntl10: '10×10 International',
+  opponentGroup: 'Opponent',
+  opponentPvp: 'Two players',
+  opponentEasy: 'Easy',
+  opponentMedium: 'Medium',
+  opponentHard: 'Hard',
+  noteHu8: 'Men move forward, capture forward or backward; kings fly. You play white and move first.',
+  noteIntl10: 'Men capture backward too; you must take the most pieces. 1.5× points.',
+  notePvp: 'Two players share the board: nothing is ranked.',
+  noteAi: 'A win pays up to {max} points: more for pieces you keep and for a harder opponent.',
+  statPieces: 'Pieces',
+  statMoves: 'Moves',
+  turnWhite: 'White to move',
+  turnBlack: 'Black to move',
+  turnYou: 'Your turn',
+  turnAi: 'AI is thinking…',
+  boardLabel: '{n}×{n} draughts board',
+  cellLabel: 'Row {r}, column {c}, {what}',
+  cellEmpty: 'empty',
+  cellWhiteMan: 'white man',
+  cellWhiteKing: 'white king',
+  cellBlackMan: 'black man',
+  cellBlackKing: 'black king',
+  cellSelected: 'selected',
+  cellTarget: 'can move here',
+  cellStep: 'on the chosen route',
+  cellMust: 'must capture',
+  cellLast: 'last move',
+  noticeMustCapture: 'You must capture: pick a piece marked with !.',
+  noticeBlocked: 'This piece cannot move.',
+  noticeDrawDeclined: 'The AI declines the draw.',
+  idleBody: '{variant}, {opponent}. You play white and move first.',
+  idleBodyPvp: '{variant}, two players: white moves first, nothing is ranked.',
+  pausedBody: 'The game is paused.',
+  welcomeBody: '{variant}, {opponent}: {moves} moves played.',
+  confirmTitle: 'Start over?',
+  confirmBody: 'The game in progress is lost.',
+  confirmYes: 'Start over',
+  confirmNo: 'Keep playing',
+  newGameBtn: 'New game',
+  undo: 'Undo',
+  offerDraw: 'Offer draw',
+  resultWin: 'You win!',
+  resultLoss: 'The AI wins',
+  resultDraw: 'Draw',
+  resultWhite: 'White wins!',
+  resultBlack: 'Black wins!',
+  reasonNoMovesWin: 'The opponent has no move left.',
+  reasonNoMovesLoss: 'You have no move left.',
+  reasonNoMovesWhite: 'Black has no move left.',
+  reasonNoMovesBlack: 'White has no move left.',
+  reasonRepetition: 'The same position came up three times.',
+  reasonKingMoves: 'Only king moves for too long.',
+  reasonAgreed: 'Draw by agreement.',
+  reasonResigned: 'The game was given up.',
+  resultRanked: '{score} points. Best: {best}.',
+  resultRankedBest: '{score} points: a new best!',
+  resultUnranked: 'Two-player games are not ranked.',
+  playAgain: 'Play again',
+  viewBoard: 'View board',
+  keyMove: 'Move the cursor',
+  keySelect: 'Select / move',
+  keyCancel: 'Cancel selection / pause',
+  keyUndo: 'Undo (easy)',
+  keyDraw: 'Offer draw',
+  keyNew: 'New game',
+  touchTap: 'Tap a piece, then a dot',
+  touchTapAction: 'Move',
+  touchDrag: 'Drag a piece',
+  touchDragAction: 'Move to a dot',
+  touchBadge: 'Piece with !',
+  touchBadgeAction: 'Must capture',
+} as const;
+
+export type DamaMessageKey = keyof typeof en;
+const source: Record<DamaMessageKey, string> = en;
+
+export const MESSAGES: Messages<DamaMessageKey> = { en: source, hu: { ...source }, de: { ...source } };
+
+export const VARIANT_KEY: Record<Variant, DamaMessageKey> = { hu8: 'variantHu8', intl10: 'variantIntl10' };
+export const OPPONENT_KEY: Record<Opponent, DamaMessageKey> = {
+  pvp: 'opponentPvp',
+  easy: 'opponentEasy',
+  medium: 'opponentMedium',
+  hard: 'opponentHard',
+};
