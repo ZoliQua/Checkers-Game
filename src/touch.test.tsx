@@ -33,6 +33,20 @@ function started() {
   return view;
 }
 
+describe('Dáma board geometry', () => {
+  it.each([
+    ['8×8 Hungarian', 8],
+    ['10×10 International', 10],
+  ])('%s declares %i equal rows and columns, so empty rows stay square', (name, n) => {
+    const { container } = render(<DamaGame />);
+    act(() => void fireEvent.click(screen.getByRole('button', { name })));
+    const board = container.querySelector<HTMLElement>('[data-size]')!;
+    expect(board.style.gridTemplateRows).toBe(`repeat(${n}, 1fr)`);
+    expect(board.style.getPropertyValue('--dama-n')).toBe(String(n));
+    expect(board.children).toHaveLength(n * n);
+  });
+});
+
 describe('Dáma touch controls', () => {
   it('the board sits in a tap frame', () => {
     const { container } = render(<DamaGame />);

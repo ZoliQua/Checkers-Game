@@ -130,7 +130,7 @@ function BoardView(p: BoardProps) {
       aria-label={p.label}
       data-testid="dama-board"
       data-size={size}
-      style={{ '--dama-n': size } as CSSProperties}
+      style={{ '--dama-n': size, gridTemplateRows: `repeat(${size}, 1fr)` } as CSSProperties}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onClick={onClick}

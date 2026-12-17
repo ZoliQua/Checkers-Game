@@ -76,6 +76,8 @@
   --mark: #ffd23f;
   display: grid;
   grid-template-columns: repeat(var(--dama-n), 1fr);
+  /* Equal rows even when a row holds no piece; otherwise empty rows collapse. */
+  grid-template-rows: repeat(var(--dama-n), 1fr);
   width: 100%;
   /* 10 × 34 px: the International board stays tappable on a 375 px wide screen. */
   min-width: calc(var(--dama-n) * 34px);
@@ -87,6 +89,7 @@
 }
 
 .light {
+  min-height: 0;
   background: var(--light);
 }
 
@@ -98,6 +101,9 @@
   padding: 0;
   border: 0;
   border-radius: 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   background: var(--darksq);
   cursor: default;
   font: inherit;
