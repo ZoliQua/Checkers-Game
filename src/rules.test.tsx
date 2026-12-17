@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyDental, applyLang, DUEL_BASE_POINTS, formatNumber } from './arcade';
 import { DamaGame } from './DamaGame';
+import { fromRC } from './logic/board';
 import { KING_MOVE_LIMIT } from './logic/draw';
 import { damaScore, MAX_SCORE, startPieces } from './logic/scoring';
 import { cell, key } from './test/dama';
@@ -119,6 +120,43 @@ describe('Dáma rules dialog', () => {
     expect(tooth.getAttribute('aria-label')).toContain('szuvas fog');
     expect(tooth.querySelectorAll('[data-testid="dama-piece-decayed"]').length).toBeGreaterThanOrEqual(2);
     expect(tooth.querySelectorAll('[data-testid="dama-piece-crown"]')).toHaveLength(1);
+  });
+
+  it.each([false, true])('draws the diagram on the same squares as the game board (dental %s)', (dental) => {
+    applyDental(dental, { silent: true });
+    const { container } = render(<DamaGame />);
+    const game = cell(container, 5, 0);
+    openRules();
+    const img = within(dialog()).getByRole('img', { name: /Ábra/ });
+    const size = 20;
+    const darkFill = dental ? '#3d8a96' : '#7b5a3b';
+    const lightFill = dental ? '#e3f2f3' : '#ecd9b0';
+    expect(game).toBeTruthy();
+    // Every diagram square has the colour the board gives it: dark exactly where fromRC finds a square.
+    const rects = Array.from(img.querySelectorAll('rect')).filter((r) => r.getAttribute('width') === String(size) && r.getAttribute('fill') !== 'none');
+    expect(rects).toHaveLength(50);
+    for (const r of rects) {
+      const col = Math.round(Number(r.getAttribute('x')) / size);
+      const row = Math.round(Number(r.getAttribute('y')) / size);
+      const c = col % 5;
+      expect(r.getAttribute('fill'), `square ${row},${c}`).toBe(fromRC(10, row, c) !== null ? darkFill : lightFill);
+    }
+    // Pieces, crosses and landing rings all stand on dark squares.
+    const onDark = (x: number, y: number) => {
+      const c = Math.floor((x % 120) / size);
+      return fromRC(10, Math.floor(y / size), c) !== null;
+    };
+    const centres = Array.from(img.querySelectorAll('svg[data-piece-box]')).map((n) => [Number(n.getAttribute('x')) + Number(n.getAttribute('width')) / 2, Number(n.getAttribute('y')) + Number(n.getAttribute('height')) / 2]);
+    expect(centres).toHaveLength(4);
+    // The kit's `svg { height: auto }` must not resize the pieces: each box pins its own size.
+    for (const box of Array.from(img.querySelectorAll<SVGElement>('svg[data-piece-box]'))) {
+      expect(box.getAttribute('viewBox')).toBe('0 0 100 100');
+      expect(box.style.height).toBe(`${box.getAttribute('height')}px`);
+      expect(box.style.maxWidth).toBe('none');
+    }
+    const rings = Array.from(img.querySelectorAll('circle')).filter((n) => n.getAttribute('stroke') === '#ffd23f').map((n) => [Number(n.getAttribute('cx')), Number(n.getAttribute('cy'))]);
+    expect(rings).toHaveLength(2);
+    for (const [x, y] of [...centres, ...rings]) expect(onDark(x!, y!), `${x},${y}`).toBe(true);
   });
 
   it('keeps the game when the language changes inside the rules', () => {

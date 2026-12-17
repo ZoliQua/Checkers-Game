@@ -14,6 +14,8 @@ const LEVEL_KEY: Record<DuelDifficulty, DamaMessageKey> = { easy: 'opponentEasy'
 const S = 20;
 const SIDE = 5;
 const GAP = 14;
+/** A piece fills this share of its square. */
+const PIECE = 0.84;
 const centre = (r: number, c: number) => ({ x: c * S + S / 2, y: r * S + S / 2 });
 
 type Spot = readonly [number, number];
@@ -38,7 +40,18 @@ function PatchView({ patch, x0, dental, arrowId }: { patch: Patch; x0: number; d
   const piece = (spot: Spot, side: 'white' | 'black', king: boolean, extra?: Record<string, string>) => {
     const c = centre(...spot);
     return (
-      <svg key={`${spot[0]}-${spot[1]}`} x={c.x - S * 0.42} y={c.y - S * 0.42} width={S * 0.84} height={S * 0.84} {...extra}>
+      <svg
+        key={`${spot[0]}-${spot[1]}`}
+        x={c.x - S * 0.42}
+        y={c.y - S * 0.42}
+        width={S * PIECE}
+        height={S * PIECE}
+        viewBox="0 0 100 100"
+        data-piece-box=""
+        // The kit styles every svg in the dialog `height: auto`; pin the size so the piece stays on its square.
+        style={{ width: S * PIECE, height: S * PIECE, maxWidth: 'none' }}
+        {...extra}
+      >
         <PieceView piece={{ side, king }} dental={dental} />
       </svg>
     );
