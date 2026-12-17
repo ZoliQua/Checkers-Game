@@ -11,12 +11,14 @@ import {
   isKey,
   KeyHelp,
   readJSON,
+  RulesButton,
   SaveBadge,
   shouldIgnoreKey,
   StatPanel,
   TouchHelp,
   useArcadeRun,
   useImmersive,
+  useDental,
   useKitMessages,
   useLang,
   useMessages,
@@ -29,6 +31,7 @@ import {
   type OverlayAction,
 } from './arcade';
 import { Board } from './components/Board';
+import { DentalToggle } from './components/DentalToggle';
 import { Setup } from './components/Setup';
 import { useAITurn } from './hooks/useAITurn';
 import { MESSAGES, OPPONENT_KEY, VARIANT_KEY, type DamaMessageKey } from './i18n';
@@ -41,6 +44,7 @@ import { damaScore, humanOutcome, MAX_SCORE, startPieces } from './logic/scoring
 import { chosenOf, collapseMoves, movableSquares, pick, targetsOf, type Notice, type Selection } from './logic/select';
 import { isDamaSession, OPPONENTS, SESSION_SCHEMA, toSession, type DamaSession, type Opponent } from './logic/session';
 import type { Piece, Variant } from './logic/types';
+import { useRulesSections } from './rules';
 import styles from './DamaGame.module.css';
 
 const GAME = 'dama' as const;
@@ -51,6 +55,11 @@ export const RESULT_DELAY_MS = 800;
 
 type Phase = 'idle' | 'live' | 'paused';
 type Pending = { variant: Variant; opponent: Opponent } | 'restart';
+
+const PIECE_KEY: Record<'white' | 'black', Record<'man' | 'king', [DamaMessageKey, DamaMessageKey]>> = {
+  white: { man: ['cellWhiteMan', 'cellWhiteManDental'], king: ['cellWhiteKing', 'cellWhiteKingDental'] },
+  black: { man: ['cellBlackMan', 'cellBlackManDental'], king: ['cellBlackKing', 'cellBlackKingDental'] },
+};
 
 const NONE: ReadonlySet<number> = new Set();
 /** Where the keyboard cursor starts: a white man in the bottom-left corner. */
@@ -82,6 +91,8 @@ export function DamaGame(props: ArcadeGameProps = {}) {
   const t = useMessages(MESSAGES);
   const k = useKitMessages();
   const [lang] = useLang();
+  const [dental] = useDental();
+  const rulesSections = useRulesSections();
   const num = useCallback((n: number) => formatNumber(n, lang), [lang]);
 
   const restoredEnv = useRestoredSession<DamaSession>(GAME, SESSION_SCHEMA, isDamaSession);
@@ -224,6 +235,11 @@ export function DamaGame(props: ArcadeGameProps = {}) {
     setShowResult(true);
   }, []);
 
+  // Opening the rules pauses a live game; closing them leaves it paused.
+  const onRulesOpen = useCallback((open: boolean) => {
+    if (open) setPhase((p) => (p === 'live' ? 'paused' : p));
+  }, []);
+
   const discardSave = useCallback(() => {
     clearSession(GAME);
     applySetup(variant, opponent);
@@ -282,8 +298,8 @@ export function DamaGame(props: ArcadeGameProps = {}) {
   );
 
   const undo = useCallback(() => {
-    if (opponent === 'easy' && !over) submit({ type: 'undo' });
-  }, [opponent, over, submit]);
+    if (interactive && opponent === 'easy' && !over) submit({ type: 'undo' });
+  }, [interactive, opponent, over, submit]);
 
   const offerDraw = useCallback(() => {
     if (!interactive || !ai) return;
@@ -356,7 +372,7 @@ export function DamaGame(props: ArcadeGameProps = {}) {
       const { r, c } = toRC(game.board.size, sq);
       const what = [
         piece
-          ? t(piece.side === 'white' ? (piece.king ? 'cellWhiteKing' : 'cellWhiteMan') : piece.king ? 'cellBlackKing' : 'cellBlackMan')
+          ? t(PIECE_KEY[piece.side][piece.king ? 'king' : 'man'][dental ? 1 : 0])
           : t('cellEmpty'),
         f.selected && t('cellSelected'),
         f.target && t('cellTarget'),
@@ -366,7 +382,7 @@ export function DamaGame(props: ArcadeGameProps = {}) {
       ].filter(Boolean);
       return t('cellLabel', { r: r + 1, c: c + 1, what: what.join(', ') });
     },
-    [t, game.board.size],
+    [t, dental, game.board.size],
   );
 
   const best = Math.max(stats.best, score);
@@ -535,6 +551,7 @@ export function DamaGame(props: ArcadeGameProps = {}) {
               </button>
             </div>
             <div className={styles.tools}>
+              <RulesButton sections={rulesSections} gameId={GAME} onOpenChange={onRulesOpen} hotkey={false} />
               {opponent === 'easy' && (
                 <button type="button" className="arc-btn" onClick={undo} disabled={!interactive || play.past.length === 0}>
                   {t('undo')}
@@ -556,8 +573,17 @@ export function DamaGame(props: ArcadeGameProps = {}) {
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelSetup')}</h2>
             <Setup variant={variant} opponent={opponent} onChange={changeSetup} />
-            <p className={styles.note}>{variant === 'hu8' ? t('noteHu8') : t('noteIntl10')}</p>
+            <p className={styles.note}>
+              {t(variant === 'hu8' ? (dental ? 'noteHu8Dental' : 'noteHu8') : dental ? 'noteIntl10Dental' : 'noteIntl10')}
+            </p>
             <p className={styles.note}>{note}</p>
+          </section>
+
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelSettings')}</h2>
+            <div className={styles.settings}>
+              <DentalToggle />
+            </div>
           </section>
 
           <section className="arc-panel">

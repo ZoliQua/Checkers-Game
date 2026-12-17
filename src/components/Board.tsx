@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { useDental } from '../arcade';
 import { fromRC } from '../logic/board';
 import type { Board as BoardState, Piece } from '../logic/types';
 import { PieceView } from './PieceView';
@@ -35,6 +36,7 @@ const sqOf = (el: EventTarget | null): number | null => {
 /** The draughts board: dark squares are buttons (tap, tap; or drag a piece onto a dot). */
 function BoardView(p: BoardProps) {
   const { board } = p;
+  const [dental] = useDental();
   const size = board.size;
   const rootRef = useRef<HTMLDivElement>(null);
   const dragFrom = useRef<number | null>(null);
@@ -129,6 +131,7 @@ function BoardView(p: BoardProps) {
       role="group"
       aria-label={p.label}
       data-testid="dama-board"
+      data-dental={dental ? 'true' : 'false'}
       data-size={size}
       style={{ '--dama-n': size, gridTemplateRows: `repeat(${size}, 1fr)` } as CSSProperties}
       onPointerDown={onPointerDown}
