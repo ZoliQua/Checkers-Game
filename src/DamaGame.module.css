@@ -230,3 +230,17 @@
   display: grid;
   gap: 8px;
 }
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container, and the square board follows its height. */
+.demo {
+  container-type: size;
+}
+
+.demoBoard {
+  grid-template-columns: repeat(var(--dama-n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--dama-n), minmax(0, 1fr));
+  width: min(88cqh, 92cqw);
+  height: auto;
+  min-width: 0;
+}

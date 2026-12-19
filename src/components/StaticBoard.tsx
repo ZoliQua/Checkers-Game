@@ -31,7 +31,7 @@ export function StaticBoard({ board }: { board: Board }) {
   }
   return (
     <div
-      className={styles.board}
+      className={`${styles.board} ${styles.demoBoard}`}
       data-dental={dental ? 'true' : 'false'}
       data-size={size}
       style={{ '--dama-n': size, minWidth: 0 } as CSSProperties}

@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Landing-page demo: the board follows the height of the portal's 16 : 10 card, so all eight rows show (it was cut off at
+  the bottom).
+
 ## [1.0.0] - 2026-12-17
 
 First release.

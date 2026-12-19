@@ -5,6 +5,7 @@ import { chooseMove } from '../logic/ai';
 import { applyMove, newGame, type GameState } from '../logic/game';
 import { seededRng } from '../logic/rng';
 import type { Variant } from '../logic/types';
+import styles from '../DamaGame.module.css';
 
 export const DEMO_MOVE_MS = 600;
 export const DEMO_RESTART_MS = 2400;
@@ -46,7 +47,7 @@ export function DamaDemo({ active = true }: ArcadeDemoProps) {
   }, [active, game, done, round]);
 
   return (
-    <div className="arc-demo" aria-hidden="true">
+    <div className={`arc-demo ${styles.demo}`} aria-hidden="true">
       <StaticBoard board={game.board} />
     </div>
   );
