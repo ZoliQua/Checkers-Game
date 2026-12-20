@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Landing-page demo: the board follows the height of the portal's 16 : 10 card, so all eight rows show (it was cut off at
   the bottom).
+- Keyboard focus: Up and Down keep to the same pair of columns, so Up then Down returns to the starting square (it
+  drifted two columns to the right).
 
 ## [1.0.0] - 2026-12-17
 
