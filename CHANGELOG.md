@@ -6,11 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
 ### Fixed
 - Landing-page demo: the board follows the height of the portal's 16 : 10 card, so all eight rows show (it was cut off at
   the bottom).
 - Keyboard focus: Up and Down keep to the same pair of columns, so Up then Down returns to the starting square (it
   drifted two columns to the right).
+- The overlay shortcuts (Start and Play again with Space, the confirm card with Enter) work after a mouse click on a
+  setup button or a board square: the card takes the key instead of the clicked control. A control reached with the
+  keyboard, or one inside the card, still answers the key itself.
 
 ## [1.0.0] - 2026-12-17
 
