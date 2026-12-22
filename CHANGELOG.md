@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
+### Fixed
+- Keyboard-only play: with keyboard focus on a board square, the card's shortcut (Space to resume or start, Enter on the restart confirm) works while a card is shown (the
+  locked board ignored the key, so e.g. Space after P did not resume). Setup buttons reached with the keyboard keep their key.
+- A button that already had keyboard focus and is then clicked counts as clicked: the card takes Space / Enter.
+
 ## [1.0.1] - 2026-12-21
 
 ### Fixed
